@@ -84,8 +84,15 @@ async function backgroundEnrichment() {
 ipcMain.handle('save-notes', async (event, notes) => {
     const p = getNotesPath();
     try {
+        // Enforce limits before saving
+        const validatedNotes = notes.map(note => ({
+            ...note,
+            title: (note.title || '').substring(0, 50),
+            content: (note.content || '').substring(0, 350)
+        }));
+
         // 1. Save immediately to ensure data persistence
-        fs.writeFileSync(p, JSON.stringify(notes, null, 2));
+        fs.writeFileSync(p, JSON.stringify(validatedNotes, null, 2));
 
         // 2. Trigger enrichment in the background (non-blocking)
         backgroundEnrichment();

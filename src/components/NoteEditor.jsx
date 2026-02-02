@@ -16,18 +16,30 @@ export default function NoteEditor({ note, setNotes }) {
 
     return (
         <div className="editor-container no-drag animate-fade-in">
-            <input
-                className="editor-title"
-                value={note.title}
-                onChange={(e) => updateNote('title', e.target.value)}
-                placeholder="Note Title"
-            />
-            <textarea
-                className="editor-content"
-                value={note.content}
-                onChange={(e) => updateNote('content', e.target.value)}
-                placeholder="Start typing..."
-            />
+            <div className="editor-field-group">
+                <input
+                    className="editor-title"
+                    value={note.title}
+                    onChange={(e) => updateNote('title', e.target.value)}
+                    placeholder="Note Title"
+                    maxLength={50}
+                />
+                <div className="char-counter">
+                    {note.title?.length || 0} / 50
+                </div>
+            </div>
+            <div className="editor-field-group" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <textarea
+                    className="editor-content"
+                    value={note.content}
+                    onChange={(e) => updateNote('content', e.target.value)}
+                    placeholder="Start typing..."
+                    maxLength={350}
+                />
+                <div className="char-counter">
+                    {note.content?.length || 0} / 350
+                </div>
+            </div>
         </div>
     );
 }

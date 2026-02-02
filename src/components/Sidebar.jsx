@@ -1,10 +1,11 @@
-
 import React from 'react';
+import HelpModal from './HelpModal';
 
 
 export default function Sidebar({ notes, setNotes, selectedNoteId, onSelectNote }) {
     const [searchTerm, setSearchTerm] = React.useState('');
     const [searchResults, setSearchResults] = React.useState(null);
+    const [isHelpOpen, setIsHelpOpen] = React.useState(false);
 
     React.useEffect(() => {
         if (!searchTerm.trim()) {
@@ -27,9 +28,15 @@ export default function Sidebar({ notes, setNotes, selectedNoteId, onSelectNote 
     return (
         <div className="sidebar glass-panel">
             <div className="sidebar-header no-drag">
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', paddingBottom: '12px' }}>
-
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '12px' }}>
                     <h1 style={{ fontSize: '1.2rem', fontWeight: '700', color: '#f8fafc', margin: 0 }}>SmartMemo</h1>
+                    <button
+                        className="help-btn"
+                        onClick={() => setIsHelpOpen(true)}
+                        title="About SmartMemo"
+                    >
+                        <span className="help-icon-circle">?</span>
+                    </button>
                 </div>
                 <div className="search-bar-container">
                     <input
@@ -91,6 +98,7 @@ export default function Sidebar({ notes, setNotes, selectedNoteId, onSelectNote 
                     </div>
                 )}
             </div>
+            <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
         </div>
     );
 }
