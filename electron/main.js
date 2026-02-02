@@ -15,8 +15,10 @@ function getNotesPath() {
 
 import { initRAG, getEmbedding, cosineSimilarity } from './rag.js';
 
-// Initialize RAG silently on startup
-initRAG().catch(console.error);
+// Initialize RAG silently on startup with a delay to ensure UI responsiveness
+setTimeout(() => {
+    initRAG().catch(console.error);
+}, 5000);
 
 // IPC Handlers
 ipcMain.handle('get-notes', async () => {
@@ -56,19 +58,38 @@ async function enrichNotesWithEmbeddings(notes, oldNotesMap) {
     return enriched;
 }
 
+let isEnriching = false;
+async function backgroundEnrichment() {
+    if (isEnriching) return;
+    isEnriching = true;
+    try {
+        const p = getNotesPath();
+        if (!fs.existsSync(p)) {
+            isEnriching = false;
+            return;
+        }
+
+        const notes = JSON.parse(fs.readFileSync(p, 'utf-8'));
+        const oldNotesMap = new Map(notes.map(n => [n.id, n]));
+
+        const enrichedNotes = await enrichNotesWithEmbeddings(notes, oldNotesMap);
+        fs.writeFileSync(p, JSON.stringify(enrichedNotes, null, 2));
+    } catch (e) {
+        console.error('Background enrichment failed', e);
+    } finally {
+        isEnriching = false;
+    }
+}
+
 ipcMain.handle('save-notes', async (event, notes) => {
     const p = getNotesPath();
     try {
-        // Read existing to compare
-        let oldNotes = [];
-        if (fs.existsSync(p)) {
-            try { oldNotes = JSON.parse(fs.readFileSync(p, 'utf-8')); } catch (e) { }
-        }
-        const oldNotesMap = new Map(oldNotes.map(n => [n.id, n]));
+        // 1. Save immediately to ensure data persistence
+        fs.writeFileSync(p, JSON.stringify(notes, null, 2));
 
-        const enrichedNotes = await enrichNotesWithEmbeddings(notes, oldNotesMap);
+        // 2. Trigger enrichment in the background (non-blocking)
+        backgroundEnrichment();
 
-        fs.writeFileSync(p, JSON.stringify(enrichedNotes, null, 2));
         return { success: true };
     } catch (e) {
         console.error('Failed to save notes', e);

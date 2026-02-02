@@ -22,11 +22,15 @@ function App() {
     load();
   }, []);
 
-  // Save notes on change
+  // Save notes on change (debounced)
   React.useEffect(() => {
-    if (window.api && window.api.saveNotes && notes.length > 0) {
-      window.api.saveNotes(notes);
-    }
+    const handler = setTimeout(() => {
+      if (window.api && window.api.saveNotes) {
+        window.api.saveNotes(notes);
+      }
+    }, 1000); // 1-second debounce to reduce IPC/Embedding overhead
+
+    return () => clearTimeout(handler);
   }, [notes]);
 
   const activeNote = notes.find(n => n.id === selectedNoteId) || null;

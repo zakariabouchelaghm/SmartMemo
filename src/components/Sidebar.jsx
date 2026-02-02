@@ -69,20 +69,14 @@ export default function Sidebar({ notes, setNotes, selectedNoteId, onSelectNote 
                                 className="delete-btn"
                                 onClick={async (e) => {
                                     e.stopPropagation();
-                                    if (confirm('Delete this note?')) {
-                                        // Update the MAIN list (prop)
-                                        const newNotes = notes.filter(n => n.id !== note.id);
-                                        setNotes(newNotes);
-                                        if (selectedNoteId === note.id) onSelectNote(null);
+                                    // Removed blocking confirm
+                                    const newNotes = notes.filter(n => n.id !== note.id);
+                                    setNotes(newNotes);
+                                    if (selectedNoteId === note.id) onSelectNote(null);
 
-                                        if (window.api && window.api.deleteNote) {
-                                            await window.api.deleteNote(note.id);
-                                        }
-
-                                        // If searching, also update local results to remove it
-                                        if (searchResults) {
-                                            setSearchResults(searchResults.filter(n => n.id !== note.id));
-                                        }
+                                    // If searching, also update local results to remove it
+                                    if (searchResults) {
+                                        setSearchResults(searchResults.filter(n => n.id !== note.id));
                                     }
                                 }}
                             >

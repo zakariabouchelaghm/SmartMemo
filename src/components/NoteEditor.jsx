@@ -4,7 +4,7 @@ import React from 'react';
 export default function NoteEditor({ note, setNotes }) {
     if (!note) {
         return (
-            <div className="editor-empty flex-center">
+            <div className="editor-empty flex-center no-drag">
                 <p className="text-muted">Select a note or create a new one</p>
             </div>
         );
